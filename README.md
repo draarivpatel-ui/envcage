@@ -146,15 +146,19 @@ Parses strict JSON. Object keys named `__proto__`, `constructor` or `prototype` 
 
 #### `t.csv(options?)`
 
-Parses a simple comma-separated list into an array of strings. This is deliberately not an RFC 4180 parser; quotes have no special meaning.
+Splits the input at every comma and returns an array of strings. Quotes have no special meaning.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `trim` | `true` | Trim each item. |
-| `allowEmpty` | `false` | Permit empty items. |
-| `unique` | `false` | Reject duplicate items after trimming. |
+| `trim` | `true` | Remove leading and trailing whitespace from each item before validation. |
+| `allowEmpty` | `false` | Permit empty strings as items. |
+| `unique` | `false` | Reject duplicate items, comparing the values after any trimming. |
 | `minItems` | `0` | Minimum item count. |
 | `maxItems` | unlimited within `maxValueLength` | Maximum item count. |
+
+With `unique: true` and the default trimming, `"cat, cat,cat "` is rejected because all three items become `"cat"`. With `trim: false`, the three items are distinct.
+
+An empty input string `""` is one empty item. It returns `[""]` with `allowEmpty: true` and is rejected by default. With `allowEmpty: true` and `unique: true`, one empty item is allowed. With the default trimming, `"a,, ,b"` is rejected because the whitespace-only item becomes a second empty item. With `allowEmpty: true` and `unique: false`, both empty items are kept.
 
 #### `t.durationMs(options?)`
 
