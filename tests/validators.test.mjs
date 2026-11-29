@@ -336,8 +336,32 @@ test('csv allowEmpty permits empty items', () => {
   assert.deepEqual(parseOne(t.csv({ allowEmpty: true }), 'a,,b'), ['a', '', 'b']);
 });
 
+test('csv treats empty input as one empty item', () => {
+  assert.deepEqual(parseOne(t.csv({ allowEmpty: true }), ''), ['']);
+  assert.deepEqual(parseOne(t.csv({ allowEmpty: true, unique: true }), ''), ['']);
+  rejectOne(t.csv({ unique: true }), '', CODE.CSV);
+});
+
 test('csv unique rejects duplicate items after trimming', () => {
-  rejectOne(t.csv({ unique: true }), 'a, a ,b', CODE.CSV);
+  rejectOne(t.csv({ unique: true }), 'a, a,b', CODE.CSV);
+  rejectOne(t.csv({ unique: true }), 'a,a ,b', CODE.CSV);
+});
+
+test('csv unique compares untrimmed items when trim is false', () => {
+  const validator = t.csv({ trim: false, unique: true });
+  assert.deepEqual(parseOne(validator, 'a, a,a '), ['a', ' a', 'a ']);
+  rejectOne(validator, 'a, a, a', CODE.CSV);
+});
+
+test('csv unique permits one empty item only when allowEmpty is true', () => {
+  assert.deepEqual(parseOne(t.csv({ allowEmpty: true, unique: true }), 'a, ,b'), ['a', '', 'b']);
+  rejectOne(t.csv({ unique: true }), 'a, ,b', CODE.CSV);
+});
+
+test('csv unique rejects repeated empty items even when allowEmpty is true', () => {
+  assert.deepEqual(parseOne(t.csv({ allowEmpty: true }), 'a,, ,b'), ['a', '', '', 'b']);
+  rejectOne(t.csv({ allowEmpty: true, unique: true }), 'a,, ,b', CODE.CSV);
+  assert.deepEqual(parseOne(t.csv({ trim: false, allowEmpty: true, unique: true }), 'a,, ,b'), ['a', '', ' ', 'b']);
 });
 
 test('csv unique accepts distinct items', () => {
