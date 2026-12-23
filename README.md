@@ -13,7 +13,7 @@ Zero-dependency strict environment variable validation, secret redaction and dot
 - **Secret masking.** `t.secret()` returns a `SecretString` wrapper whose string, JSON and inspect forms are always `[REDACTED]`.
 - **Safe dotenv parsing.** No shell execution, no variable expansion, strict size limits, duplicate-key policy, multiline quoted strings and prototype-key rejection.
 
-**Tests:** 455 passing with `npm test` (Node 18+).
+**Tests:** 463 passing with `npm test` (Node 18+).
 
 ## Install
 
@@ -173,6 +173,8 @@ const safeLog = redact(config, `token was ${config.API_TOKEN.reveal()}`);
 // token was [REDACTED]
 ```
 
+Buffers and typed arrays are copied as numbers and symbol descriptions stay as they are, so keep secrets out of them.
+
 `redactString(config, text)` and `redactObject(config, object)` are explicit convenience wrappers.
 
 ### `safeSnapshot(config)`
@@ -188,7 +190,7 @@ Parses dotenv text into a frozen null-prototype object of strings. The parser is
 - Input size, entry count, key length and value length are capped.
 - Null bytes, control characters and Unicode format controls are rejected. Multiline quoted values may contain line breaks and tabs.
 - One UTF-8 byte order mark is accepted at the start of input. Only ASCII spaces and tabs are structural whitespace.
-- Single-quoted values are literal. Double-quoted values support `\\n`, `\\r`, `\\t`, `\\\\`, `\\\"` and `\\$` escapes.
+- Single-quoted values are literal. Double-quoted values support `\n`, `\r`, `\t`, `\\`, `\"` and `\$` escapes. A tab, also from `\t`, is accepted only in a value that has a line break.
 - `$(command)`, backticks and `$VARIABLE` are literal text. Nothing is evaluated or expanded.
 - CRLF input is normalized to LF line endings.
 
