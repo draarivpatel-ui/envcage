@@ -443,3 +443,19 @@ test('parseDotEnv parses a dense quoted value without quote-state errors', () =>
   assert.equal(parsed.A, payload);
 });
 
+
+test('parseDotEnv handles a long run of inner spaces quickly', () => {
+  const started = performance.now();
+  const parsed = parseDotEnv('A=x' + ' '.repeat(100000) + 'y', { maxValueLength: 200000 });
+  const elapsed = performance.now() - started;
+  assert.equal(parsed.A.length, 100002);
+  assert.ok(elapsed < 1000, `parse took ${elapsed.toFixed(0)} ms`);
+});
+
+test('parseDotEnv does not name text that has no equals sign', () => {
+  for (const line of ['abcdef+ghi', 'b'.repeat(300)]) {
+    const error = directError(() => parseDotEnv('A=1\n' + line + '\n'), CODE.DOTENV_SYNTAX);
+    assert.equal(error.line, 2);
+    assert.equal(error.key, undefined);
+  }
+});

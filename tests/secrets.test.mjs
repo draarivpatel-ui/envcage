@@ -104,7 +104,7 @@ test('secret rejects newline even though it is a line control', () => {
 
 const placeholders = [
   'changeme', 'CHANGE-ME', 'change_me', 'secret', 'SECRET', 'password',
-  'todo', 'example', 'your-key-here', 'your_token_here', 'replace-me',
+  'todo', 'example', 'your-key-here', 'YOUR_API_KEY_HERE', 'your-secret-key-here', 'your_token_here', 'replace-me',
   'placeholder', 'redacted', '[redacted]'
 ];
 for (const placeholder of placeholders) {

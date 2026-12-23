@@ -343,7 +343,7 @@ function makeSecretValidator(optionsInput) {
   if (minLength > maxLength) schemaFail('minLength must not exceed maxLength');
   const placeholders = new Set([
     'changeme', 'changeit', 'secret', 'password', 'todo', 'example', 'sample',
-    'yourkeyhere', 'yourtokenhere', 'yoursecret', 'replace', 'replaceme',
+    'yourkeyhere', 'yourapikeyhere', 'yourtokenhere', 'yoursecret', 'yoursecrethere', 'yoursecretkeyhere', 'replace', 'replaceme',
     'placeholder', 'redacted', '[redacted]', 'none', 'null'
   ]);
 
@@ -1346,7 +1346,9 @@ function trimAsciiWhitespaceStart(text) {
 }
 
 function trimAsciiWhitespaceEnd(text) {
-  return text.replace(/[ \t]+$/, '');
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === ' ' || text[end - 1] === '\t')) end -= 1;
+  return text.slice(0, end);
 }
 
 function trimAsciiWhitespace(text) {
@@ -1390,9 +1392,10 @@ export function parseDotEnv(textInput, optionsInput = {}) {
     const keyMatch = /^[A-Za-z_][A-Za-z0-9_]*/.exec(line);
     if (!keyMatch) dotenvFail(CODE.DOTENV_SYNTAX, 'dotenv line does not start with a valid key', lineNumber);
     const key = keyMatch[0];
-    validateDotEnvKey(key, lineNumber, maxKeyLength);
     let rest = line.slice(key.length);
-    if (!/^[ \t]*=/.test(rest)) dotenvFail(CODE.DOTENV_SYNTAX, 'dotenv key is not followed by an equals sign', lineNumber, key);
+    // Without an equals sign the text may be part of a value, so it is not named.
+    if (!/^[ \t]*=/.test(rest)) dotenvFail(CODE.DOTENV_SYNTAX, 'dotenv key is not followed by an equals sign', lineNumber);
+    validateDotEnvKey(key, lineNumber, maxKeyLength);
     rest = rest.replace(/^[ \t]*=/, '').replace(/^[ \t]+/, '');
 
     let value;
