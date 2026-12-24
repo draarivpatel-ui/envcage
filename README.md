@@ -136,6 +136,15 @@ Parses an absolute URL with the platform `URL` parser and returns its normalized
 | `disallowCredentials` | `false` | Reject a username or password embedded in the URL. |
 | `allowedHosts` | none | Exact lowercase host allowlist. Use ASCII or punycode host names. |
 
+`allowedHosts` compares the whole host name, without the port. The platform `URL` parser normalizes the host in the value, while an entry is only lowercased. So write an entry exactly as `new URL(value).hostname` prints it. For `http` and `https`:
+
+- `example.com` does not match `sub.example.com` or `example.com.` with a trailing dot. List each host you need.
+- Write IPv4 as four decimal numbers. The entry `127.0.0.1` also matches a value written as `127.1`.
+- Write IPv6 in brackets, without leading zeros and compressed the way the parser does it, such as `[2001:db8::1]`.
+- Write international names in punycode. The entry `xn--bcher-kva.example` matches a value in either form; a Unicode entry matches nothing.
+
+For other schemes in `allowedProtocols` the parser does not normalize IPv4 or international names, so `custom://127.1/` has the host `127.1`.
+
 #### `t.enum(values, options?)`
 
 Accepts one of the supplied non-empty string values and returns the canonical configured spelling. Matching is case-sensitive by default; pass `{ caseSensitive: false }` for case-insensitive matching.
