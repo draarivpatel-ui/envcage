@@ -187,10 +187,13 @@ test('package manifest module entry points are exact', () => {
   assert.equal(pkg.module, './src/index.mjs');
   assert.equal(pkg.types, './types/index.d.ts');
   assert.deepEqual(pkg.exports['.'], {
+    import: { types: './types/index.d.ts', default: './src/index.mjs' },
+    require: { types: './types/index.d.cts', default: './cjs/index.cjs' },
     types: './types/index.d.ts',
-    import: './src/index.mjs',
-    require: './cjs/index.cjs'
+    default: './src/index.mjs'
   });
+  assert.equal(fs.readFileSync(path.join(root, 'types/index.d.cts'), 'utf8'),
+    fs.readFileSync(path.join(root, 'types/index.d.ts'), 'utf8'));
 });
 
 test('package test script uses the explicit cross-platform glob', () => {
