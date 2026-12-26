@@ -25,6 +25,13 @@ No install scripts, no native builds, no transitive dependencies.
 
 ## Quick start
 
+For a local demo, set these values in the shell that runs either example:
+
+```sh
+export NODE_ENV=development PORT=8080 DATABASE_URL=https://db.example.com
+export API_TOKEN="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+```
+
 ### ESM
 
 ```js
@@ -38,11 +45,10 @@ const config = defineEnv({
   ENABLE_CACHE: t.bool().default('false')
 });
 
-const server = createServer();
-server.listen(config.PORT);
+console.log(config.PORT, config.ENABLE_CACHE);
 
 // Explicit access is required at the trust boundary.
-apiClient.setToken(config.API_TOKEN.reveal());
+// apiClient.setToken(config.API_TOKEN.reveal());
 ```
 
 ### CommonJS
