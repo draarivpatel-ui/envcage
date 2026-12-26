@@ -1,6 +1,6 @@
 {
   "name": "envcage",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-dependency strict environment variable validation, secret redaction and dotenv parsing for Node.js",
   "repository": {
     "type": "git",
