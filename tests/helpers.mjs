@@ -7,11 +7,7 @@ const cjs = require('../cjs/index.cjs');
 
 export { esm, cjs };
 
-export function defineWith(module, schema, source, options) {
-  return module.defineEnv(schema, source, options);
-}
-
-export function getError(fn) {
+function getError(fn) {
   let error;
   assert.throws(fn, (thrown) => {
     error = thrown;
